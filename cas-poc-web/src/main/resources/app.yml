@@ -1,0 +1,15 @@
+server.port: 18080
+
+solon.app:
+  name: cas-poc
+
+cas:
+  login-url: http://localhost:12388/cas/login
+  prefix-url: http://localhost:12388/cas
+  callback-url: http://localhost:18080/callback
+
+casbin:
+  driver-class: com.mysql.cj.jdbc.Driver
+  jdbc-url: jdbc:mysql://localhost:3306/cas?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+  username: cas
+  password: cas-password
