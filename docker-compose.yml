@@ -1,0 +1,80 @@
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root-password
+      MYSQL_DATABASE: cas
+      MYSQL_USER: cas
+      MYSQL_PASSWORD: cas-password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    restart: unless-stopped
+
+  cas:
+    build:
+      context: .
+      dockerfile: docker/cas/Dockerfile
+    image: cas-poc-cas:6.2.4
+    ports:
+      - "12388:12388"
+    volumes:
+      - ./docker/cas/config:/etc/cas/config:ro
+      - ./docker/cas/services:/etc/cas/services:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+  cas-poc:
+    build: .
+    image: cas-poc-solon:latest
+    depends_on:
+      cas:
+        condition: service_started
+      mysql:
+        condition: service_healthy
+    command:
+      - --server.port=18080
+      - --server.session.cookieName=SOLONID_18080
+      - --cas.login-url=http://localhost:12388/cas/login
+      - --cas.prefix-url=http://cas:12388/cas
+      - --cas.callback-url=http://localhost:18080/callback
+      - --casbin.jdbc-url=jdbc:mysql://mysql:3306/cas?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      - --casbin.username=cas
+      - --casbin.password=cas-password
+    ports:
+      - "18080:18080"
+    restart: unless-stopped
+
+  cas-poc-second:
+    build: .
+    image: cas-poc-solon:latest
+    depends_on:
+      cas:
+        condition: service_started
+      mysql:
+        condition: service_healthy
+    command:
+      - --server.port=28080
+      - --server.session.cookieName=SOLONID_28080
+      - --cas.login-url=http://localhost:12388/cas/login
+      - --cas.prefix-url=http://cas:12388/cas
+      - --cas.callback-url=http://localhost:28080/callback
+      - --casbin.jdbc-url=jdbc:mysql://mysql:3306/cas?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      - --casbin.username=cas
+      - --casbin.password=cas-password
+    ports:
+      - "28080:28080"
+    restart: unless-stopped
+
+volumes:
+  mysql-data:

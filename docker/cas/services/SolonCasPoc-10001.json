@@ -1,0 +1,10 @@
+{
+  "@class": "org.apereo.cas.services.RegexRegisteredService",
+  "serviceId": "^http://(localhost|127\\.0\\.0\\.1):(18080|28080)/callback.*",
+  "name": "Solon CAS PoC",
+  "id": 10001,
+  "evaluationOrder": 1,
+  "attributeReleasePolicy": {
+    "@class": "org.apereo.cas.services.ReturnAllAttributeReleasePolicy"
+  }
+}
