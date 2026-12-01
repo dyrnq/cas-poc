@@ -1,0 +1,56 @@
+:root {
+    --poc-primary: #4f46e5;
+    --poc-secondary: #0891b2;
+    --cas-theme-primary: var(--poc-primary);
+    --cas-theme-primary-light: var(--poc-secondary);
+    --mdc-theme-primary: var(--poc-primary);
+}
+
+body[data-poc-theme="solon-cas"] {
+    background: radial-gradient(circle at top left, #e0e7ff, transparent 45%),
+        linear-gradient(135deg, #f8fafc 0%, #ecfeff 100%);
+}
+
+.poc-brand {
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.poc-brand__eyebrow {
+    color: var(--poc-primary);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+}
+
+.poc-brand h1 {
+    margin: 0.5rem 0;
+    color: #1e1b4b;
+    font-size: 2rem;
+}
+
+.poc-brand p {
+    margin-bottom: 0.75rem;
+    color: #475569;
+}
+
+.poc-brand .poc-brand__demo {
+    display: inline-block;
+    margin-top: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    background: #eef2ff;
+    color: #3730a3;
+    font-size: 0.875rem;
+}
+
+.login .mdc-card-content {
+    overflow: hidden;
+    border-top: 4px solid var(--poc-primary);
+    border-radius: 1rem;
+    box-shadow: 0 1.5rem 3rem rgba(79, 70, 229, 0.14);
+}
+
+#app-bar {
+    background: linear-gradient(90deg, var(--poc-primary), var(--poc-secondary));
+}

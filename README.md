@@ -52,7 +52,8 @@ CAS runs over HTTP for local demonstration purposes. Do not use this configurati
     ├── cas/
     │   ├── Dockerfile              # CAS image with JSON registry and JDBC support
     │   ├── config/cas.properties   # HTTP, TGC, registry, and JDBC settings
-    │   └── services/               # Registered CAS client callbacks
+    │   ├── services/               # Registered CAS client callbacks
+    │   └── ui/                     # Custom CAS login template and stylesheet
     └── mysql/init/
         ├── 01-cas-users.sql        # User table and initial demonstration account
         └── 02-casbin-rules.sql     # Casbin rule table and initial RBAC policies
@@ -85,6 +86,18 @@ Open the following URL after CAS is ready:
 ```text
 http://localhost:18080/login
 ```
+
+## Customize the CAS Login Page
+
+The CAS image replaces the original CAS 6.2.4 `templates/casLoginView.html` template with a Solon-branded version and adds `static/css/poc.css`. The source files are under `docker/cas/ui/WEB-INF/classes/`. The original login form fragment and its hidden workflow fields remain unchanged.
+
+After changing the template or stylesheet, rebuild CAS:
+
+```bash
+docker compose up -d --build cas
+```
+
+Open `http://localhost:12388/cas/login` to see the custom branding. The E2E suite checks both the rendered template and the stylesheet before testing authentication.
 
 ## Verify CAS Authentication
 

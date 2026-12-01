@@ -50,6 +50,21 @@ def wait_until_ready(url):
     raise RuntimeError(f"Service did not become ready: {url}") from last_error
 
 
+def verify_custom_login_page():
+    browser = new_browser()
+    response = request(browser, CAS_LOGIN_URL)
+    assert_status(response, 200)
+    html = response.read().decode()
+    assert 'id="poc-brand"' in html, "Custom CAS login branding was not rendered"
+    assert "Sign in once and access both demo applications." in html
+    assert 'data-poc-theme="solon-cas"' in html
+    assert 'href="/cas/css/poc.css"' in html
+    css = request(browser, f"http://{HOST}:12388/cas/css/poc.css")
+    assert_status(css, 200)
+    assert "--poc-primary: #4f46e5" in css.read().decode()
+    print("Custom CAS login template and stylesheet: passed")
+
+
 def submit_login(browser, port, password):
     response = browser.open(f"{CLIENT_URLS[port]}/sf?client_name=casClient", timeout=30)
     html = response.read().decode()
@@ -83,6 +98,7 @@ def verify_database_policy():
 
 def main():
     wait_until_ready(CAS_LOGIN_URL)
+    verify_custom_login_page()
     for base_url in CLIENT_URLS.values():
         wait_until_ready(f"{base_url}/login")
     verify_database_policy()
